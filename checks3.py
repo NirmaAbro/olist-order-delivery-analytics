@@ -1,0 +1,30 @@
+import pandas as pd
+
+orders = pd.read_csv("data/olist_orders_dataset.csv")
+customers = pd.read_csv("data/olist_customers_dataset.csv")
+items = pd.read_csv("data/olist_order_items_dataset.csv")
+payments = pd.read_csv("data/olist_order_payments_dataset.csv")
+reviews = pd.read_csv("data/olist_order_reviews_dataset.csv")
+products = pd.read_csv("data/olist_products_dataset.csv")
+sellers = pd.read_csv("data/olist_sellers_dataset.csv")
+trans = pd.read_csv("data/product_category_name_translation.csv")
+
+print("--- Key uniqueness (all should be 0) ---")
+print("duplicate (review_id, order_id):", reviews.duplicated(["review_id", "order_id"]).sum())
+print("duplicate (order_id, order_item_id):", items.duplicated(["order_id", "order_item_id"]).sum())
+print("duplicate (order_id, payment_sequential):", payments.duplicated(["order_id", "payment_sequential"]).sum())
+print("duplicate product_id:", products.product_id.duplicated().sum())
+print("duplicate seller_id:", sellers.seller_id.duplicated().sum())
+
+print("--- Foreign keys (all should be 0) ---")
+print("orders with unknown customer:", (~orders.customer_id.isin(customers.customer_id)).sum())
+print("payments with unknown order:", (~payments.order_id.isin(orders.order_id)).sum())
+print("reviews with unknown order:", (~reviews.order_id.isin(orders.order_id)).sum())
+print("items with unknown product:", (~items.product_id.isin(products.product_id)).sum())
+print("items with unknown seller:", (~items.seller_id.isin(sellers.seller_id)).sum())
+
+print("--- Optional sides (0 means mandatory) ---")
+print("products never sold:", (~products.product_id.isin(items.product_id)).sum())
+print("sellers with no items:", (~sellers.seller_id.isin(items.seller_id)).sum())
+used = set(products.product_category_name.dropna())
+print("categories with no products:", (~trans.product_category_name.isin(used)).sum())
