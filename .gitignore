@@ -6,8 +6,18 @@ venv/
 __pycache__/
 *.pyc
 
-# Environment variables
+# Environment variables and secrets
 .env
+.env.*
 
 # IDE settings
 .vscode/
+
+# Large datasets
+data/
+
+# Full database insertion script
+03_insert_full_data.sql
+
+# sample data 
+03_insert_sample_data.sql
